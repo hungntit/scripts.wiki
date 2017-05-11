@@ -1,0 +1,11 @@
+#!/bin/bash
+cd `dirname $0`
+prefix=$1
+from_node=$2
+new_node=$3
+if [ "${new_node}" == "" ];then
+ new_node=${prefix}-`hostname`
+fi
+local_ip=`ip addr | grep 'state UP' -A2 | tail -n1 | awk '{print $2}' | cut -f1  -d'/'`
+java -jar jenkins-cli.jar -s ${JENKINS_URL}  get-node ${from_node} | sed  -e "/<host>/,/<\/host>/ s|<host>[0-9a-z.]\{1,\}</host>|<host>${local_ip}</host>|g" > /tmp/slave_me.xml
+cat /tmp/slave_me.xml | java -jar jenkins-cli.jar -s ${JENKINS_URL} create-node ${new_node}
